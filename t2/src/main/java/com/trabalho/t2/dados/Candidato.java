@@ -4,11 +4,15 @@ public class Candidato {
     private int numero;
     private String nome;
     private String situacao;
+    private Partido partido;
+    private Localidade localidade;
 
-    public Candidato(int numero, String nome) {
+    public Candidato(int numero, String nome, Partido partido, Localidade localidade) {
         this.numero = numero;
         this.nome = nome;
         situacao = "pré-candidato";
+        this.partido = partido;
+        this.localidade = localidade;
     }
 
     public String getNome() {
@@ -21,6 +25,14 @@ public class Candidato {
 
     public String getSituacao() {
         return situacao;
+    }
+
+    public Localidade getLocalidade() {
+        return localidade;
+    }
+
+    public Partido getPartido() {
+        return partido;
     }
 
     public void setSituacao(String situacao) {

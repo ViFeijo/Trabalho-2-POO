@@ -3,12 +3,17 @@ package com.trabalho.t2.dados;
 import com.trabalho.t2.exceptions.*;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 public class CadastroCandidato {
     private ArrayList<Candidato> candidatos;
+    private CadastroPartido cadastroPartido;
+    private CadastroLocalidade cadastroLocalidade;
 
-    public CadastroCandidato() {
+    public CadastroCandidato(CadastroPartido cp, CadastroLocalidade cl) {
         candidatos = new ArrayList<>(10);
+        cadastroPartido = cp;
+        cadastroLocalidade = cl;
     }
 
     public String cadastrarCandidato(String numero, String nome, String codigoPartido, String cep) {
@@ -16,11 +21,20 @@ public class CadastroCandidato {
         if (dadosValidos != null)
             return dadosValidos;
 
-        Candidato novoCandidato = new Candidato(Integer.parseInt(numero), nome);
+        int partidoInt = Integer.parseInt(codigoPartido);
+
+        Partido partido = cadastroPartido.partidoExiste(partidoInt);
+        Localidade localidade = cadastroLocalidade.LocalidadeExiste(cep);
+
+        Candidato novoCandidato = new Candidato(Integer.parseInt(numero), nome, partido, localidade);
         candidatos.add(novoCandidato);
-        for (Candidato c : candidatos) {
-            System.out.println(c.getSituacao() + c.getNome());
-        }
+
+        Collections.sort(candidatos, (p1, p2) -> {
+            return Integer.compare(p1.getNumero(), p2.getNumero());
+        });
+
+        Collections.reverse(candidatos);
+
         return "Candidato criado com sucesso. ";
     }
 
@@ -44,12 +58,10 @@ public class CadastroCandidato {
             if (partidoInt <= 0)
                 throw new IllegalArgumentException("O número precisa ser maior que 0.");
 
-            CadastroPartido cp = new CadastroPartido();
-            if (!cp.partidoExiste(partidoInt))
+            if (cadastroPartido.partidoExiste(partidoInt) == null)
                 throw new NullPointerException("Esse partido não existe.");
 
-            CadastroLocalidade cl = new CadastroLocalidade();
-            if (!cl.LocalidadeExiste(cep)) {
+            if (cadastroLocalidade.LocalidadeExiste(cep) == null) {
                 throw new NullPointerException("Essa localidade não existe.");
             }
 

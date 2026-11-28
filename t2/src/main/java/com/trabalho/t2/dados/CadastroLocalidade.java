@@ -32,7 +32,7 @@ public class CadastroLocalidade {
             if (cep == null || cep.trim().length() != 8)
                 throw new IllegalArgumentException("O cep precisa ter 8 dígitos.");
 
-            if (LocalidadeExiste(cep))
+            if (LocalidadeExiste(cep) != null)
                 throw new DadosRepetidosException("Essa Localidade já existe.");
 
             if (tipo == null)
@@ -55,11 +55,11 @@ public class CadastroLocalidade {
         }
     }
 
-    public boolean LocalidadeExiste(String cep) {
+    public Localidade LocalidadeExiste(String cep) {
         for (Localidade l : localidades) {
             if (cep == l.getCep())
-                return true;
+                return l;
         }
-        return false;
+        return null;
     }
 }

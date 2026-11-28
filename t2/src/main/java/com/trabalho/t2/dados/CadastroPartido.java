@@ -21,6 +21,11 @@ public class CadastroPartido {
 
         Partido novoPartido = new Partido(codigoInt, nome);
         partidos.add(novoPartido);
+
+        Collections.sort(partidos, (p1, p2) -> {
+            return Integer.compare(p1.getCodigo(), p2.getCodigo());
+        });
+
         return "Partido criado com sucesso. ";
     }
 
@@ -32,7 +37,7 @@ public class CadastroPartido {
             int codigoInt = Integer.parseInt(codigo);
             if (codigoInt <= 0)
                 throw new IllegalArgumentException("O número precisa ser maior que 0.");
-            if (partidoExiste(codigoInt))
+            if (partidoExiste(codigoInt) != null)
                 throw new DadosRepetidosException("Esse partido já existe.");
             return null;
         } catch (NumberFormatException exception) {
@@ -44,11 +49,11 @@ public class CadastroPartido {
         }
     }
 
-    public boolean partidoExiste(int codigo) {
+    public Partido partidoExiste(int codigo) {
         for (Partido p : partidos) {
             if (codigo == p.getCodigo())
-                return true;
+                return p;
         }
-        return false;
+        return null;
     }
 }
