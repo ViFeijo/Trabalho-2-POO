@@ -55,7 +55,7 @@ public class CadastroLocalidade {
         }
     }
 
-    private boolean LocalidadeExiste(String cep) {
+    public boolean LocalidadeExiste(String cep) {
         for (Localidade l : localidades) {
             if (cep == l.getCep())
                 return true;

@@ -1,6 +1,7 @@
 package com.trabalho.t2.dados;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 import com.trabalho.t2.exceptions.DadosRepetidosException;
 
@@ -21,7 +22,6 @@ public class CadastroPartido {
         Partido novoPartido = new Partido(codigoInt, nome);
         partidos.add(novoPartido);
         return "Partido criado com sucesso. ";
-
     }
 
     private String validadorDados(String codigo, String nome) {
@@ -44,7 +44,7 @@ public class CadastroPartido {
         }
     }
 
-    private boolean partidoExiste(int codigo) {
+    public boolean partidoExiste(int codigo) {
         for (Partido p : partidos) {
             if (codigo == p.getCodigo())
                 return true;
