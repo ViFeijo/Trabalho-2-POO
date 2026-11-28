@@ -28,4 +28,8 @@ public class Localidade {
     public TipoLocalidade getTipoLocalidade() {
         return tipo;
     }
+
+    public String getDescricao() {
+        return getNome() + " - " + getQtdEleitores() + " - " + getCep() + " - " + getTipoLocalidade();
+    }
 }
