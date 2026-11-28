@@ -35,4 +35,27 @@ public class Relatorios {
 
         return relatorio;
     }
+
+    public String relatorioCandidato() {
+        String relatorio = "";
+
+        ArrayList<Partido> partidos = cadastroPartido.getPartidos();
+        ArrayList<Candidato> candidatos = cadastroCandidato.getCandidatos();
+
+        for (Candidato c : candidatos) {
+            relatorio += "Candidato: \n";
+            relatorio += c.getDescricao() + "\n";
+
+            for (Partido p : partidos) {
+                if (c.getPartido().getCodigo() == p.getCodigo()) {
+                    relatorio += "Partido: \n";
+                    relatorio += p.getNome() + "\n";
+                    relatorio += p.getCodigo() + "\n";
+                }
+            }
+        }
+
+        return relatorio;
+
+    }
 }

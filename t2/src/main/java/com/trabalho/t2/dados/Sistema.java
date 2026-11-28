@@ -19,4 +19,8 @@ public class Sistema {
     public String relatorioPartido() {
         return relatorios.relatorioPartido();
     }
+
+    public String relatorioCandidato() {
+        return relatorios.relatorioCandidato();
+    }
 }
