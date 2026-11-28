@@ -58,4 +58,26 @@ public class Relatorios {
         return relatorio;
 
     }
+
+    public String relatorioLocalidade() {
+        String relatorio = "";
+
+        ArrayList<Localidade> localidades = cadastroLocalidade.getLocalidades();
+        ArrayList<Candidato> candidatos = cadastroCandidato.getCandidatos();
+
+        for (Localidade l : localidades) {
+            relatorio += "Localidade: \n";
+            relatorio += l.getDescricao() + "\n";
+
+            relatorio += "Candidato(s): \n";
+            for (Candidato c : candidatos) {
+                if (c.getLocalidade() == l) {
+                    relatorio += c.getDescricao() + "\n";
+                }
+            }
+        }
+
+        return relatorio;
+
+    }
 }
