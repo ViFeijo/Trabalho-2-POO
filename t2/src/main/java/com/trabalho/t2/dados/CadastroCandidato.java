@@ -16,6 +16,10 @@ public class CadastroCandidato {
         cadastroLocalidade = cl;
     }
 
+    public ArrayList<Candidato> getCandidatos() {
+        return new ArrayList<>(candidatos);
+    }
+
     public String cadastrarCandidato(String numero, String nome, String codigoPartido, String cep) {
         String dadosValidos = validadorDados(numero, nome, codigoPartido, cep);
         if (dadosValidos != null)
