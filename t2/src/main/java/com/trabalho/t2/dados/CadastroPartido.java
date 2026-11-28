@@ -12,6 +12,10 @@ public class CadastroPartido {
         partidos = new ArrayList<>(10);
     }
 
+    public ArrayList<Partido> getPartidos() {
+        return new ArrayList<>(partidos);
+    }
+
     public String cadastrarPartido(String codigo, String nome) {
         String dadosValidos = validadorDados(codigo, nome);
         if (dadosValidos != null)

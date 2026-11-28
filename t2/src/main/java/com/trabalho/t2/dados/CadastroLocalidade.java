@@ -11,6 +11,10 @@ public class CadastroLocalidade {
         localidades = new ArrayList<>(10);
     }
 
+    public ArrayList<Localidade> getLocalidades() {
+        return new ArrayList<>(localidades);
+    }
+
     public String cadastrarLocalidade(String qtdEleitores, String cep, String nome, String tipo) {
         String dadosValidos = validadorDados(qtdEleitores, cep, nome, tipo);
         if (dadosValidos != null)
