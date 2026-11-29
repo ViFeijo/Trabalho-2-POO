@@ -30,7 +30,7 @@ public class CadastroCandidato {
         Partido partido = cadastroPartido.partidoExiste(partidoInt);
         Localidade localidade = cadastroLocalidade.LocalidadeExiste(cep);
 
-        Candidato novoCandidato = new Candidato(Integer.parseInt(numero), nome, partido, localidade);
+        Candidato novoCandidato = new Candidato(Integer.parseInt(numero), nome, partido, localidade, 0);
         candidatos.add(novoCandidato);
 
         Collections.sort(candidatos, (p1, p2) -> {
@@ -53,7 +53,7 @@ public class CadastroCandidato {
             if (numeroInt <= 0)
                 throw new IllegalArgumentException("O número precisa ser maior que 0.");
 
-            if (candidatoExiste(numeroInt))
+            if (candidatoExiste(numeroInt) != null)
                 throw new DadosRepetidosException("Esse candidato já existe.");
 
             int partidoInt = Integer.parseInt(codigoPartido);
@@ -81,11 +81,11 @@ public class CadastroCandidato {
         }
     }
 
-    private boolean candidatoExiste(int numero) {
+    public Candidato candidatoExiste(int numero) {
         for (Candidato c : candidatos) {
             if (numero == c.getNumero())
-                return true;
+                return c;
         }
-        return false;
+        return null;
     }
 }

@@ -6,13 +6,15 @@ public class Candidato {
     private String situacao;
     private Partido partido;
     private Localidade localidade;
+    private int votos;
 
-    public Candidato(int numero, String nome, Partido partido, Localidade localidade) {
+    public Candidato(int numero, String nome, Partido partido, Localidade localidade, int votos) {
         this.numero = numero;
         this.nome = nome;
         situacao = "pré-candidato";
         this.partido = partido;
         this.localidade = localidade;
+        this.votos = votos;
     }
 
     public String getNome() {
@@ -35,8 +37,16 @@ public class Candidato {
         return partido;
     }
 
+    public int getVotos() {
+        return votos;
+    }
+
     public void setSituacao(String situacao) {
         this.situacao = situacao;
+    }
+
+    public void aumentaVotos() {
+        this.votos += 1;
     }
 
     public String getDescricao() {

@@ -23,7 +23,7 @@ public class CadastroPartido {
 
         int codigoInt = Integer.parseInt(codigo);
 
-        Partido novoPartido = new Partido(codigoInt, nome);
+        Partido novoPartido = new Partido(codigoInt, nome, 0);
         partidos.add(novoPartido);
 
         Collections.sort(partidos, (p1, p2) -> {
