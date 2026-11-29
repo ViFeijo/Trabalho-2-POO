@@ -6,6 +6,7 @@ public class Sistema {
     private CadastroLocalidade cadastroLocalidade;
     private CadastroCandidato cadastroCandidato;
     private CadastroVoto cadastroVoto;
+    private ApuraVotos apuraVotos;
 
     public Sistema() {
         cadastroPartido = new CadastroPartido();
@@ -19,5 +20,7 @@ public class Sistema {
                 cadastroCandidato,
                 cadastroPartido,
                 cadastroLocalidade);
+
+        apuraVotos = new ApuraVotos(cadastroCandidato, cadastroPartido, cadastroLocalidade);
     }
 }

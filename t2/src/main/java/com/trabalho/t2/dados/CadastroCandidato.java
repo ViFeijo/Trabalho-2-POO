@@ -30,7 +30,7 @@ public class CadastroCandidato {
         Partido partido = cadastroPartido.partidoExiste(partidoInt);
         Localidade localidade = cadastroLocalidade.LocalidadeExiste(cep);
 
-        Candidato novoCandidato = new Candidato(Integer.parseInt(numero), nome, partido, localidade, 0);
+        Candidato novoCandidato = new Candidato(Integer.parseInt(numero), nome, partido, localidade, 0, 0);
         candidatos.add(novoCandidato);
 
         Collections.sort(candidatos, (p1, p2) -> {

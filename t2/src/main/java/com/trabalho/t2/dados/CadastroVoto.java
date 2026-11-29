@@ -30,6 +30,7 @@ public class CadastroVoto {
         int candidatoInt = Integer.parseInt(numeroCandidato);
         Candidato candidato = cadastroCandidato.candidatoExiste(candidatoInt);
         candidato.aumentaVotos();
+        candidato.setHoraUltimo(Integer.parseInt(hora));
 
         int partidoInt = Integer.parseInt(codigoPartido);
         Partido partido = cadastroPartido.partidoExiste(partidoInt);
