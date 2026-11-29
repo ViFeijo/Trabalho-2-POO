@@ -60,6 +60,14 @@ public class Candidato {
     }
 
     public String getDescricao() {
-        return getNome() + " - " + getNumero() + " - " + getSituacao();
+        return "Número: " + numero
+                + " - Nome: " + nome
+                + " - Situação: " + situacao
+                + " - Partido: " + partido.getNome()
+                + " (" + partido.getCodigo() + ")"
+                + " - Localidade: " + localidade.getNome()
+                + " (" + localidade.getCep() + ")"
+                + " - Votos: " + votos
+                + " - Horário do último voto: " + horaUltimo + "h";
     }
 }
