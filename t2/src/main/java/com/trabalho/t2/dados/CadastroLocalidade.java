@@ -23,7 +23,7 @@ public class CadastroLocalidade {
         TipoLocalidade t = TipoLocalidade.valueOf(tipo.toUpperCase());
         long qtdEleitoresLong = Long.parseLong(qtdEleitores);
 
-        Localidade novoLocalidade = new Localidade(qtdEleitoresLong, cep, nome, t);
+        Localidade novoLocalidade = new Localidade(qtdEleitoresLong, cep, nome, t, 0);
         localidades.add(novoLocalidade);
         return "Localidade criada com sucesso.";
     }
