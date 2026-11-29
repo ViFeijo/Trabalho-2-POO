@@ -1,5 +1,7 @@
 package com.trabalho.t2.dados;
 
+import java.util.ArrayList;
+
 public class ApuraVotos {
     private CadastroCandidato cadastroCandidato;
     private CadastroPartido cadastroPartido;
@@ -35,14 +37,16 @@ public class ApuraVotos {
         return eleito.getDescricao();
     }
 
-    public String partidoMaisVotado(String codigo) {
-        validadorDados(codigo);
+    public String partidoMaisVotado() {
+        ArrayList<Partido> partidos = cadastroPartido.getPartidos();
+        validadorDados(partidos);
         Partido maisVotado = null;
         int votos = 0;
 
         for (Partido p : cadastroPartido.getPartidos()) {
-            if (p.getVotos() > 0) {
+            if (p.getVotos() > votos) {
                 maisVotado = p;
+                votos = p.getVotos();
             }
         }
 
@@ -52,20 +56,11 @@ public class ApuraVotos {
         return maisVotado.getNome() + " - " + maisVotado.getCodigo() + " - " + maisVotado.getVotos();
     }
 
-    private String validadorDados(String codigo) {
+    private String validadorDados(ArrayList<Partido> partidos) {
         try {
-            int partidoInt = Integer.parseInt(codigo);
-            if (partidoInt < 0)
-                throw new NumberFormatException(codigo + " Precisa ser um número positivo.");
-            if (partidoInt <= 0)
-                throw new IllegalArgumentException("O número precisa ser maior que 0.");
-            if (cadastroPartido.partidoExiste(partidoInt) == null)
-                throw new NullPointerException("Esse partido não existe");
-            return null;
-        } catch (NumberFormatException exception) {
-            return codigo + " Não é um número.";
-        } catch (IllegalArgumentException exception) {
-            return exception.getMessage();
+            if (partidos.size() == 0)
+                throw new NullPointerException("Não temos partidos cadastrados ainda!");
+            return "ok";
         } catch (NullPointerException exception) {
             return exception.getMessage();
         }

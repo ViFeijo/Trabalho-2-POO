@@ -14,14 +14,16 @@ public class Sistema {
         cadastroLocalidade = new CadastroLocalidade();
 
         cadastroCandidato = new CadastroCandidato(
-                cadastroPartido,
-                cadastroLocalidade);
-        cadastroVoto = new CadastroVoto(cadastroCandidato, cadastroPartido, cadastroLocalidade);
-        relatorios = new Relatorios(cadastroPartido, cadastroLocalidade, cadastroCandidato);
+                cadastroPartido, cadastroLocalidade);
+
         cadastroVoto = new CadastroVoto(
-                cadastroCandidato,
-                cadastroPartido,
-                cadastroLocalidade);
+                cadastroCandidato, cadastroPartido, cadastroLocalidade);
+
+        relatorios = new Relatorios(
+                cadastroPartido, cadastroLocalidade, cadastroCandidato);
+
+        apuraVotos = new ApuraVotos(
+                cadastroCandidato, cadastroPartido, cadastroLocalidade);
     }
 
     public String relatorioPartido() {
@@ -34,6 +36,5 @@ public class Sistema {
 
     public String relatorioLocalidade() {
         return relatorios.relatorioLocalidade();
-
     }
 }
