@@ -3,8 +3,9 @@ package com.trabalho.t2.dados;
 public class Governador extends Candidato {
     private String escolaridade;
 
-    public Governador(int numero, String nome, String escolaridade, Partido partido, Localidade localidade, int votos) {
-        super(numero, nome, partido, localidade, votos);
+    public Governador(int numero, String nome, String escolaridade, Partido partido, Localidade localidade, int votos,
+            int horaUltimo) {
+        super(numero, nome, partido, localidade, votos, horaUltimo);
         this.escolaridade = escolaridade;
     }
 
