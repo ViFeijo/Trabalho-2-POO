@@ -1,7 +1,5 @@
 package com.trabalho.t2.dados;
 
-import java.util.ArrayList;
-
 public class Sistema {
     private CadastroPartido cadastroPartido;
     private CadastroLocalidade cadastroLocalidade;
@@ -17,10 +15,10 @@ public class Sistema {
     }
 
     public String salvarDados(String nomeArquivo) {
-        return "Não implementado.";
+        return Persistencia.salvar(nomeArquivo, cadastroPartido, cadastroLocalidade, cadastroCandidato);
     }
 
     public String carregarDados(String nomeArquivo) {
-        return "Não implementado.";
+        return Persistencia.carregar(nomeArquivo, cadastroPartido, cadastroLocalidade, cadastroCandidato);
     }
 }

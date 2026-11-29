@@ -16,6 +16,10 @@ public class CadastroPartido {
         return new ArrayList<>(partidos);
     }
 
+    void substituirPartidos(ArrayList<Partido> partidos) {
+        this.partidos = partidos;
+    }
+
     public String cadastrarPartido(String codigo, String nome) {
         String dadosValidos = validadorDados(codigo, nome);
         if (dadosValidos != null)
