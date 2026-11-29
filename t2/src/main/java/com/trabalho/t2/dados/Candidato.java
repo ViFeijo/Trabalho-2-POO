@@ -7,14 +7,16 @@ public class Candidato {
     private Partido partido;
     private Localidade localidade;
     private int votos;
+    private int horaUltimo;
 
-    public Candidato(int numero, String nome, Partido partido, Localidade localidade, int votos) {
+    public Candidato(int numero, String nome, Partido partido, Localidade localidade, int votos, int horaUltimo) {
         this.numero = numero;
         this.nome = nome;
         situacao = "pré-candidato";
         this.partido = partido;
         this.localidade = localidade;
         this.votos = votos;
+        this.horaUltimo = horaUltimo;
     }
 
     public String getNome() {
@@ -47,6 +49,14 @@ public class Candidato {
 
     public void aumentaVotos() {
         this.votos += 1;
+    }
+
+    public int getHoraUltimo() {
+        return horaUltimo;
+    }
+
+    public void setHoraUltimo(int horaUltimo) {
+        this.horaUltimo = horaUltimo;
     }
 
     public String getDescricao() {

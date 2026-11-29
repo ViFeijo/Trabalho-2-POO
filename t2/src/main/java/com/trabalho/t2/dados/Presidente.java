@@ -3,8 +3,9 @@ package com.trabalho.t2.dados;
 public class Presidente extends Candidato {
     private double patrimonio;
 
-    public Presidente(int numero, String nome, double patrimonio, Partido partido, Localidade localidade, int votos) {
-        super(numero, nome, partido, localidade, votos);
+    public Presidente(int numero, String nome, double patrimonio, Partido partido, Localidade localidade, int votos,
+            int horaUltimo) {
+        super(numero, nome, partido, localidade, votos, horaUltimo);
         this.patrimonio = patrimonio;
     }
 

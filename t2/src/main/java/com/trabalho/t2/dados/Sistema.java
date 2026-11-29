@@ -7,6 +7,7 @@ public class Sistema {
     private CadastroCandidato cadastroCandidato;
     private Relatorios relatorios;
     private CadastroVoto cadastroVoto;
+    private ApuraVotos apuraVotos;
 
     public Sistema() {
         cadastroPartido = new CadastroPartido();
@@ -17,6 +18,10 @@ public class Sistema {
                 cadastroLocalidade);
         cadastroVoto = new CadastroVoto(cadastroCandidato, cadastroPartido, cadastroLocalidade);
         relatorios = new Relatorios(cadastroPartido, cadastroLocalidade, cadastroCandidato);
+        cadastroVoto = new CadastroVoto(
+                cadastroCandidato,
+                cadastroPartido,
+                cadastroLocalidade);
     }
 
     public String relatorioPartido() {
@@ -29,5 +34,6 @@ public class Sistema {
 
     public String relatorioLocalidade() {
         return relatorios.relatorioLocalidade();
+
     }
 }
