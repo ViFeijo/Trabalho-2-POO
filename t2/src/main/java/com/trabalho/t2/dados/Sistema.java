@@ -15,4 +15,12 @@ public class Sistema {
                 cadastroPartido,
                 cadastroLocalidade);
     }
+
+    public String salvarDados(String nomeArquivo) {
+        return "Não implementado.";
+    }
+
+    public String carregarDados(String nomeArquivo) {
+        return "Não implementado.";
+    }
 }
