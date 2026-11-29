@@ -2,8 +2,6 @@ package com.trabalho.t2.dados;
 
 import java.util.ArrayList;
 
-import org.jetbrains.kotlin.it.unimi.dsi.fastutil.ints.i;
-
 public class ApuraVotos {
     private CadastroCandidato cadastroCandidato;
     private CadastroPartido cadastroPartido;
