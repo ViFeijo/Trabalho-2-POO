@@ -88,4 +88,47 @@ public class CadastroCandidato {
         }
         return null;
     }
+
+    public String alterarSituacao(String numero, String novaSituacao) {
+        validadorDadosSituacao(numero);
+        Candidato candidato = candidatoExiste(Integer.parseInt(numero));
+
+        candidato.setSituacao(novaSituacao);
+
+        return "Situação do candidato alterada com sucesso.";
+    }
+
+    public String removerCandidato(String numero, boolean confirmar) {
+        validadorDadosSituacao(numero);
+        Candidato candidato = candidatoExiste(Integer.parseInt(numero));
+
+        if (!confirmar) {
+            return "Remoção cancelada.";
+        }
+
+        candidato.setSituacao("removido");
+
+        return "Candidato removido com sucesso.";
+    }
+
+    private String validadorDadosSituacao(String numero) {
+        try {
+            int numeroInt = Integer.parseInt(numero);
+            if (numeroInt < 0)
+                throw new NumberFormatException(numero + " Precisa ser um número positivo.");
+            if (numeroInt <= 0)
+                throw new IllegalArgumentException("O número precisa ser maior que 0.");
+
+            if (candidatoExiste(numeroInt) == null) {
+                throw new DadosRepetidosException("Esse candidato não existe.");
+            }
+            return null;
+        } catch (NumberFormatException exception) {
+            return numero + " Não é um número.";
+        } catch (IllegalArgumentException exception) {
+            return exception.getMessage();
+        } catch (NullPointerException exception) {
+            return exception.getMessage();
+        }
+    }
 }
