@@ -9,6 +9,7 @@ import com.trabalho.t2.dados.Candidato;
 import com.trabalho.t2.dados.Governador;
 import com.trabalho.t2.dados.Presidente;
 import com.trabalho.t2.dados.Sistema;
+import com.trabalho.t2.app.AppACMEPolling;
 import com.trabalho.t2.gui.MainLayout;
 import com.trabalho.t2.gui.componentes.modais.CadastroCandidatoModal;
 import com.trabalho.t2.gui.componentes.modais.DetalhesCandidatoModal;
@@ -17,7 +18,7 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
@@ -34,7 +35,6 @@ public class CandidatosView extends VerticalLayout {
         Button cadastroBotao = new Button("+ Cadastrar Candidato");
 
         HorizontalLayout headerPagina = new HorizontalLayout(tituloPagina, cadastroBotao);
-        Span subTitulo = new Span("Cadastre candidatos e acompanhe suas situações durante o processo eleitoral.");
         VaadinSession sessao = VaadinSession.getCurrent();
 
         headerPagina.setWidthFull();
@@ -54,9 +54,10 @@ public class CandidatosView extends VerticalLayout {
         Sistema sistema = sessao.getAttribute(Sistema.class);
 
         if (sistema == null) {
-            sistema = new Sistema();
+            sistema = new AppACMEPolling().getSistema();
             sessao.setAttribute(Sistema.class, sistema);
         }
+        Sistema sistemaAtual = sistema;
 
         CadastroCandidato cadastroCandidato = sistema.getCadastroCandidato();
         CadastroPartido cadastroPartido = sistema.getCadastroPartido();
@@ -67,6 +68,7 @@ public class CandidatosView extends VerticalLayout {
         filtro.setValue("Todos");
 
         Grid<Candidato> tabelaCandidatos = new Grid<>(Candidato.class, false);
+        Paragraph semCandidatos = new Paragraph("Nenhum candidato cadastrado.");
 
         tabelaCandidatos.addColumn(Candidato::getNumero).setHeader("Numero");
         tabelaCandidatos.addColumn(Candidato::getNome).setHeader("Nome");
@@ -83,7 +85,7 @@ public class CandidatosView extends VerticalLayout {
         tabelaCandidatos.addColumn(candidato -> candidato.getPartido().getNome()).setHeader("Partido");
         tabelaCandidatos.addColumn(candidato -> candidato.getLocalidade().getNome()).setHeader("Localidade");
 
-        tabelaCandidatos.addColumn(candidato -> candidato.getSituacao().getDescricao()).setHeader("Situação");
+        tabelaCandidatos.addColumn(Candidato::getSituacao).setHeader("Situação");
         
 
         tabelaCandidatos.setItems();
@@ -107,6 +109,7 @@ public class CandidatosView extends VerticalLayout {
             }
 
             tabelaCandidatos.setItems(filtrados);
+            semCandidatos.setVisible(cadastroCandidato.getCandidatos().isEmpty());
         };
         tabelaCandidatos.addComponentColumn(candidato -> {
             Button detalhes = new Button("Detalhes");
@@ -118,7 +121,12 @@ public class CandidatosView extends VerticalLayout {
                         candidato,
                         cadastroCandidato,
                         modal,
-                        atualizarTabela);
+                        atualizarTabela,
+                        () -> {
+                            String resultado = sistemaAtual.getApuraVotos()
+                                    .processarVotosPendentes(sistemaAtual.getCadastroVoto());
+                            if (!resultado.isEmpty()) com.vaadin.flow.component.notification.Notification.show(resultado);
+                        });
 
                 modal.add(conteudo);
                 modal.open();
@@ -143,8 +151,8 @@ public class CandidatosView extends VerticalLayout {
         });
 
         add(headerPagina);
-        add(subTitulo);
         add(filtro);
+        add(semCandidatos);
         add(tabelaCandidatos);
     }
 

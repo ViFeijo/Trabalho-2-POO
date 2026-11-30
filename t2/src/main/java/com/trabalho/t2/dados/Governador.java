@@ -4,7 +4,12 @@ public class Governador extends Candidato {
     private String escolaridade;
 
     public Governador(int numero, String nome, String escolaridade, Partido partido, Localidade localidade) {
-        super(numero, nome, partido, localidade);
+        this(numero, nome, escolaridade, partido, localidade, 0, 0);
+    }
+
+    public Governador(int numero, String nome, String escolaridade, Partido partido, Localidade localidade, int votos,
+            int horaUltimo) {
+        super(numero, nome, partido, localidade, votos, horaUltimo);
         this.escolaridade = escolaridade;
     }
 
@@ -14,6 +19,6 @@ public class Governador extends Candidato {
 
     @Override
     public String getDescricao() {
-        return getNome() + " - " + getNumero() + " - " + getSituacao() + " - " + getEscolaridade();
+        return super.getDescricao() + " - Escolaridade: " + escolaridade;
     }
 }

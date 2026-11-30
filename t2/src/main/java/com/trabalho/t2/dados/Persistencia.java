@@ -1,150 +1,265 @@
 package com.trabalho.t2.dados;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalTime;
 import java.util.ArrayList;
 
 public class Persistencia {
-
-    public static String salvar(String nome, CadastroPartido cadastroPartido, CadastroLocalidade cadastroLocalidade,
-            CadastroCandidato cadastroCandidato) {
+    public String salvar(String nome, CadastroPartido cadastroPartido, CadastroLocalidade cadastroLocalidade,
+            CadastroCandidato cadastroCandidato, CadastroVoto cadastroVoto, ApuraVotos apuraVotos) {
         try {
-            ArrayList<Partido> partidos = cadastroPartido.getPartidos();
-            ArrayList<Localidade> localidades = cadastroLocalidade.getLocalidades();
-            ArrayList<Candidato> candidatos = cadastroCandidato.getCandidatos();
-
+            validarNome(nome);
+            ArrayList<String> partidos = linhasPartidos(cadastroPartido);
+            ArrayList<String> localidades = linhasLocalidades(cadastroLocalidade);
+            ArrayList<String> candidatos = linhasCandidatos(cadastroCandidato);
+            ArrayList<String> votos = linhasVotos(cadastroVoto);
+            ArrayList<String> pendentes = linhasVotosPendentes(apuraVotos);
+            validarLinhas(partidos, 2);
+            validarLinhas(localidades, 4);
+            validarLinhas(candidatos, 7);
+            validarLinhas(votos, 4);
+            validarLinhas(pendentes, 4);
             File pasta = new File("dados");
-            if (!pasta.exists())
-                pasta.mkdir();
-
-            ArrayList<String> linhas = new ArrayList<String>();
-            for (Partido p : partidos)
-                linhas.add(p.getCodigo() + ";" + p.getNome());
-            gravar(new File(pasta, nome + ".partidos"), linhas);
-
-            linhas = new ArrayList<String>();
-            for (Localidade l : localidades)
-                linhas.add(l.getQtdEleitores() + ";" + l.getCep() + ";" + l.getNome() + ";"
-                        + l.getTipoLocalidade().name());
-            gravar(new File(pasta, nome + ".localidades"), linhas);
-
-            linhas = new ArrayList<String>();
-            for (Candidato c : candidatos) {
-                String classe = "Candidato";
-                String extra = "";
-                if (c instanceof Presidente) {
-                    classe = "Presidente";
-                    extra = Double.toString(((Presidente) c).getPatrimonio());
-                } else if (c instanceof Governador) {
-                    classe = "Governador";
-                    extra = ((Governador) c).getEscolaridade();
-                }
-                linhas.add(classe + ";" + c.getNumero() + ";" + c.getNome() + ";" + c.getSituacao() + ";"
-                        + c.getPartido().getCodigo() + ";" + c.getLocalidade().getCep() + ";" + extra);
-            }
-            gravar(new File(pasta, nome + ".candidatos"), linhas);
-
+            if (!pasta.exists() && !pasta.mkdirs()) return "Erro ao salvar os dados.";
+            gravar(new File(pasta, nome + "_PARTIDOS.CSV"), "cod;nome", partidos);
+            gravar(new File(pasta, nome + "_LOCALIDADES.CSV"), "cep;nome;qtd_eleitores;tipo_local", localidades);
+            gravar(new File(pasta, nome + "_CANDIDATOS.CSV"), "numero;nome;codigo;cep;tipo;patrimonio_escolaridade;situacao", candidatos);
+            gravar(new File(pasta, nome + "_VOTOS.CSV"), "id;hora;numero;cep", votos);
+            gravar(new File(pasta, nome + "_VOTOS_PENDENTES.CSV"), "id;hora;numero;cep", pendentes);
             return "Dados salvos com sucesso.";
         } catch (Exception e) {
             return "Erro ao salvar os dados.";
         }
     }
 
-    public static String carregar(String nome, CadastroPartido cadastroPartido, CadastroLocalidade cadastroLocalidade,
-            CadastroCandidato cadastroCandidato) {
+    public String carregar(String nome, CadastroPartido cadastroPartido, CadastroLocalidade cadastroLocalidade,
+            CadastroCandidato cadastroCandidato, CadastroVoto cadastroVoto, ApuraVotos apuraVotos) {
         try {
+            validarNome(nome);
             File pasta = new File("dados");
-
-            ArrayList<Partido> partidos = lerPartidos(ler(new File(pasta, nome + ".partidos")));
-            ArrayList<Localidade> localidades = lerLocalidades(ler(new File(pasta, nome + ".localidades")));
-            ArrayList<Candidato> candidatos = lerCandidatos(ler(new File(pasta, nome + ".candidatos")),
-                    partidos, localidades);
-
+            ArrayList<Partido> partidos = lerPartidos(ler(new File(pasta, nome + "_PARTIDOS.CSV"), 2));
+            ArrayList<Localidade> localidades = lerLocalidades(ler(new File(pasta, nome + "_LOCALIDADES.CSV"), 4));
+            ArrayList<Candidato> candidatos = lerCandidatos(ler(new File(pasta, nome + "_CANDIDATOS.CSV"), 7), partidos, localidades);
+            ArrayList<Voto> votos = lerVotos(ler(new File(pasta, nome + "_VOTOS.CSV"), 4), candidatos, localidades);
+            ArrayList<Voto> pendentes = new ArrayList<>();
+            File arquivoPendentes = new File(pasta, nome + "_VOTOS_PENDENTES.CSV");
+            if (arquivoPendentes.exists()) pendentes = lerVotosPendentes(ler(arquivoPendentes, 4), votos);
             cadastroPartido.substituirPartidos(partidos);
             cadastroLocalidade.substituirLocalidades(localidades);
             cadastroCandidato.substituirCandidatos(candidatos);
-
-            return "Dados carregados com sucesso.";
+            cadastroVoto.substituirVotos(votos);
+            apuraVotos.substituirVotosPendentes(pendentes);
+            String resultado = apuraVotos.processarVotosPendentes(cadastroVoto);
+            return "Dados carregados com sucesso." + (resultado.isEmpty() ? "" : " " + resultado);
         } catch (Exception e) {
             return "Erro ao carregar os dados.";
         }
     }
 
-    private static void gravar(File arquivo, ArrayList<String> linhas) throws IOException {
-        try (BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(arquivo), "UTF-8"))) {
-            for (String linha : linhas)
-                bw.write(linha + "\n");
-        }
+    private ArrayList<String> linhasPartidos(CadastroPartido cadastro) {
+        ArrayList<String> linhas = new ArrayList<>();
+        for (Partido partido : cadastro.getPartidos()) linhas.add(partido.getCodigo() + ";" + partido.getNome());
+        return linhas;
     }
 
-    private static ArrayList<String> ler(File arquivo) throws IOException {
-        ArrayList<String> linhas = new ArrayList<String>();
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(arquivo), "UTF-8"))) {
-            String linha;
-            while ((linha = br.readLine()) != null) {
-                if (linha.trim().length() > 0)
-                    linhas.add(linha);
+    private ArrayList<String> linhasLocalidades(CadastroLocalidade cadastro) {
+        ArrayList<String> linhas = new ArrayList<>();
+        for (Localidade localidade : cadastro.getLocalidades())
+            linhas.add(localidade.getCep() + ";" + localidade.getNome() + ";" + localidade.getQtdEleitores()
+                    + ";" + localidade.getTipoLocalidade().name());
+        return linhas;
+    }
+
+    private ArrayList<String> linhasCandidatos(CadastroCandidato cadastro) {
+        ArrayList<String> linhas = new ArrayList<>();
+        for (Candidato candidato : cadastro.getCandidatos()) {
+            String tipo = "";
+            String extra = "";
+            if (candidato instanceof Presidente) {
+                tipo = "1";
+                extra = Double.toString(((Presidente) candidato).getPatrimonio());
+            } else if (candidato instanceof Governador) {
+                tipo = "2";
+                extra = ((Governador) candidato).getEscolaridade();
             }
+            linhas.add(candidato.getNumero() + ";" + candidato.getNome() + ";" + candidato.getPartido().getCodigo()
+                    + ";" + candidato.getLocalidade().getCep() + ";" + tipo + ";" + extra + ";" + candidato.getSituacao());
         }
         return linhas;
     }
 
-    private static ArrayList<Partido> lerPartidos(ArrayList<String> linhas) {
-        ArrayList<Partido> lista = new ArrayList<Partido>();
-        for (String linha : linhas) {
-            String[] campos = linha.split(";", -1);
-            lista.add(new Partido(Integer.parseInt(campos[0]), campos[1]));
-        }
-        return lista;
+    private ArrayList<String> linhasVotos(CadastroVoto cadastro) {
+        ArrayList<String> linhas = new ArrayList<>();
+        for (Voto voto : cadastro.getVotos())
+            linhas.add(voto.getId() + ";" + voto.getHorario() + ";" + voto.getCandidato().getNumero()
+                    + ";" + voto.getLocalidade().getCep());
+        return linhas;
     }
 
-    private static ArrayList<Localidade> lerLocalidades(ArrayList<String> linhas) {
-        ArrayList<Localidade> lista = new ArrayList<Localidade>();
-        for (String linha : linhas) {
-            String[] campos = linha.split(";", -1);
-            lista.add(new Localidade(Long.parseLong(campos[0]), campos[1], campos[2],
-                    TipoLocalidade.valueOf(campos[3])));
-        }
-        return lista;
+    private ArrayList<String> linhasVotosPendentes(ApuraVotos apuraVotos) {
+        ArrayList<String> linhas = new ArrayList<>();
+        for (Voto voto : apuraVotos.getVotosPendentes())
+            linhas.add(voto.getId() + ";" + voto.getHora() + ";" + voto.getNumeroCandidato() + ";" + voto.getCep());
+        return linhas;
     }
 
-    private static ArrayList<Candidato> lerCandidatos(ArrayList<String> linhas, ArrayList<Partido> partidos,
-            ArrayList<Localidade> localidades) {
-        ArrayList<Candidato> lista = new ArrayList<Candidato>();
+    private ArrayList<Voto> lerVotosPendentes(ArrayList<String> linhas, ArrayList<Voto> votosContados) {
+        ArrayList<Voto> pendentes = new ArrayList<>();
+        int numeroLinha = 1;
         for (String linha : linhas) {
-            String[] campos = linha.split(";", -1);
-            int numero = Integer.parseInt(campos[1]);
-            Partido partido = acharPartido(partidos, Integer.parseInt(campos[4]));
-            Localidade localidade = acharLocalidade(localidades, campos[5]);
-
-            Candidato c;
-            if (campos[0].equals("Candidato"))
-                c = new Candidato(numero, campos[2], partido, localidade);
-            else if (campos[0].equals("Presidente"))
-                c = new Presidente(numero, campos[2], Double.parseDouble(campos[6]), partido, localidade);
-            else if (campos[0].equals("Governador"))
-                c = new Governador(numero, campos[2], campos[6], partido, localidade);
-            else
+            numeroLinha++;
+            ArrayList<String> campos = separarCampos(linha);
+            if (campos.size() != 4) throw new IllegalArgumentException();
+            int id = Integer.parseInt(campos.get(0));
+            for (Voto voto : votosContados) if (voto.getId() == id) throw new IllegalArgumentException();
+            for (Voto voto : pendentes) if (voto.getId() == id) throw new IllegalArgumentException();
+            int hora = Integer.parseInt(campos.get(1));
+            int numero = Integer.parseInt(campos.get(2));
+            if (id <= 0 || hora < 0 || hora > 23 || numero <= 0 || campos.get(3).isBlank())
                 throw new IllegalArgumentException();
-
-            c.setSituacao(campos[3]);
-            lista.add(c);
+            pendentes.add(new Voto(id, hora, numero, campos.get(3), numeroLinha));
         }
-        return lista;
+        return pendentes;
     }
 
-    private static Partido acharPartido(ArrayList<Partido> lista, int codigo) {
-        for (Partido p : lista) {
-            if (p.getCodigo() == codigo)
-                return p;
+    private void validarNome(String nome) {
+        if (nome == null || !nome.matches("[A-Za-z0-9_-]+")) throw new IllegalArgumentException();
+    }
+
+    private void validarLinhas(ArrayList<String> linhas, int quantidadeCampos) {
+        for (String linha : linhas) {
+            if (linha.contains("\n") || linha.contains("\r")
+                    || separarCampos(linha).size() != quantidadeCampos)
+                throw new IllegalArgumentException();
         }
+    }
+
+    private void gravar(File arquivo, String cabecalho, ArrayList<String> linhas) throws IOException {
+        try (BufferedWriter escritor = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(arquivo), StandardCharsets.UTF_8))) {
+            escritor.write(cabecalho);
+            escritor.newLine();
+            for (String linha : linhas) {
+                escritor.write(linha);
+                escritor.newLine();
+            }
+        }
+    }
+
+    private ArrayList<String> ler(File arquivo, int quantidadeCampos) throws IOException {
+        ArrayList<String> linhas = new ArrayList<>();
+        try (BufferedReader leitor = new BufferedReader(new InputStreamReader(new FileInputStream(arquivo), StandardCharsets.UTF_8))) {
+            String cabecalho = leitor.readLine();
+            if (cabecalho == null || separarCampos(cabecalho).size() != quantidadeCampos)
+                throw new IllegalArgumentException();
+            String linha;
+            while ((linha = leitor.readLine()) != null) if (!linha.trim().isEmpty()) linhas.add(linha);
+        }
+        return linhas;
+    }
+
+    private ArrayList<Partido> lerPartidos(ArrayList<String> linhas) {
+        ArrayList<Partido> partidos = new ArrayList<>();
+        for (String linha : linhas) {
+            ArrayList<String> campos = separarCampos(linha);
+            if (campos.size() != 2) throw new IllegalArgumentException();
+            int codigo = Integer.parseInt(campos.get(0));
+            if (codigo <= 0 || campos.get(1).isBlank()) throw new IllegalArgumentException();
+            for (Partido partido : partidos) if (partido.getCodigo() == codigo) throw new IllegalArgumentException();
+            partidos.add(new Partido(codigo, campos.get(1)));
+        }
+        return partidos;
+    }
+
+    private ArrayList<Localidade> lerLocalidades(ArrayList<String> linhas) {
+        ArrayList<Localidade> localidades = new ArrayList<>();
+        for (String linha : linhas) {
+            ArrayList<String> campos = separarCampos(linha);
+            if (campos.size() != 4) throw new IllegalArgumentException();
+            if (!campos.get(0).matches("[0-9]{5}-[0-9]{2}") || campos.get(1).isBlank()) throw new IllegalArgumentException();
+            if (Long.parseLong(campos.get(2)) < 0) throw new IllegalArgumentException();
+            for (Localidade localidade : localidades) if (localidade.getCep().equals(campos.get(0))) throw new IllegalArgumentException();
+            localidades.add(new Localidade(Long.parseLong(campos.get(2)), campos.get(0), campos.get(1),
+                    TipoLocalidade.valueOf(campos.get(3))));
+        }
+        return localidades;
+    }
+
+    private ArrayList<Candidato> lerCandidatos(ArrayList<String> linhas, ArrayList<Partido> partidos,
+            ArrayList<Localidade> localidades) {
+        ArrayList<Candidato> candidatos = new ArrayList<>();
+        for (String linha : linhas) {
+            ArrayList<String> campos = separarCampos(linha);
+            if (campos.size() != 7) throw new IllegalArgumentException();
+            int numero = Integer.parseInt(campos.get(0));
+            if (numero <= 0 || campos.get(1).isBlank()) throw new IllegalArgumentException();
+            for (Candidato c : candidatos) if (c.getNumero() == numero) throw new IllegalArgumentException();
+            Partido partido = acharPartido(partidos, Integer.parseInt(campos.get(2)));
+            Localidade localidade = acharLocalidade(localidades, campos.get(3));
+            if (partido == null || localidade == null) throw new IllegalArgumentException();
+            Candidato candidato;
+            if (campos.get(4).equals("1")) candidato = new Presidente(numero, campos.get(1), Double.parseDouble(campos.get(5)), partido, localidade);
+            else if (campos.get(4).equals("2")) candidato = new Governador(numero, campos.get(1), campos.get(5), partido, localidade);
+            else throw new IllegalArgumentException();
+            candidato.setSituacao(Situacao.deTexto(campos.get(6)));
+            candidatos.add(candidato);
+            partido.getCandidatos().add(candidato);
+        }
+        return candidatos;
+    }
+
+    private ArrayList<Voto> lerVotos(ArrayList<String> linhas, ArrayList<Candidato> candidatos,
+            ArrayList<Localidade> localidades) {
+        ArrayList<Voto> votos = new ArrayList<>();
+        for (String linha : linhas) {
+            ArrayList<String> campos = separarCampos(linha);
+            if (campos.size() != 4) throw new IllegalArgumentException();
+            int id = Integer.parseInt(campos.get(0));
+            if (id <= 0) throw new IllegalArgumentException();
+            for (Voto voto : votos) if (voto.getId() == id) throw new IllegalArgumentException();
+            Candidato candidato = acharCandidato(candidatos, Integer.parseInt(campos.get(2)));
+            Localidade localidade = acharLocalidade(localidades, campos.get(3));
+            if (candidato == null || localidade == null) throw new IllegalArgumentException();
+            LocalTime hora = campos.get(1).contains(":") ? LocalTime.parse(campos.get(1))
+                    : LocalTime.of(Integer.parseInt(campos.get(1)), 0);
+            if (hora.isBefore(LocalTime.of(8, 0)) || hora.isAfter(LocalTime.of(17, 0))) throw new IllegalArgumentException();
+            votos.add(new Voto(id, hora, candidato, localidade));
+        }
+        votos.sort((a, b) -> Integer.compare(b.getId(), a.getId()));
+        return votos;
+    }
+
+    private ArrayList<String> separarCampos(String linha) {
+        ArrayList<String> campos = new ArrayList<>();
+        int inicio = 0;
+        int separador;
+        while ((separador = linha.indexOf(';', inicio)) >= 0) {
+            campos.add(linha.substring(inicio, separador).trim());
+            inicio = separador + 1;
+        }
+        campos.add(linha.substring(inicio).trim());
+        return campos;
+    }
+
+    private Partido acharPartido(ArrayList<Partido> lista, int codigo) {
+        for (Partido partido : lista) if (partido.getCodigo() == codigo) return partido;
         return null;
     }
 
-    private static Localidade acharLocalidade(ArrayList<Localidade> lista, String cep) {
-        for (Localidade l : lista) {
-            if (l.getCep().equals(cep))
-                return l;
-        }
+    private Localidade acharLocalidade(ArrayList<Localidade> lista, String cep) {
+        for (Localidade localidade : lista) if (localidade.getCep().equals(cep)) return localidade;
+        return null;
+    }
+
+    private Candidato acharCandidato(ArrayList<Candidato> lista, int numero) {
+        for (Candidato candidato : lista) if (candidato.getNumero() == numero) return candidato;
         return null;
     }
 }

@@ -6,6 +6,7 @@ import com.trabalho.t2.dados.CadastroCandidato;
 import com.trabalho.t2.dados.CadastroLocalidade;
 import com.trabalho.t2.dados.Localidade;
 import com.trabalho.t2.dados.Sistema;
+import com.trabalho.t2.app.AppACMEPolling;
 import com.trabalho.t2.gui.MainLayout;
 import com.trabalho.t2.gui.componentes.modais.CadastroLocalidadeModal;
 import com.trabalho.t2.gui.componentes.modais.DetalhesLocalidadeModal;
@@ -15,7 +16,6 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
@@ -35,8 +35,6 @@ public class LocalidadesView extends VerticalLayout {
                 tituloPagina,
                 cadastroBotao);
 
-        Span subTitulo = new Span(
-                "Cadastre e consulte as localidades participantes da eleição.");
 
         headerPagina.setWidthFull();
         headerPagina.setJustifyContentMode(JustifyContentMode.BETWEEN);
@@ -57,7 +55,7 @@ public class LocalidadesView extends VerticalLayout {
         Sistema sistema = sessao.getAttribute(Sistema.class);
 
         if (sistema == null) {
-            sistema = new Sistema();
+            sistema = new AppACMEPolling().getSistema();
             sessao.setAttribute(Sistema.class, sistema);
         }
 
@@ -131,7 +129,6 @@ public class LocalidadesView extends VerticalLayout {
 
         add(
                 headerPagina,
-                subTitulo,
                 semLocalidades,
                 tabelaLocalidades);
     }

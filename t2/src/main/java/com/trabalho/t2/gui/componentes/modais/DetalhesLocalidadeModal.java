@@ -83,7 +83,7 @@ public class DetalhesLocalidadeModal extends VerticalLayout {
                 .setHeader("Nome");
 
             tabelaCandidatos.addColumn(candidato ->
-                candidato.getSituacao().getDescricao()
+                candidato.getSituacao()
             ).setHeader("Situação");
 
             tabelaCandidatos.setItems(candidatosDaLocalidade);

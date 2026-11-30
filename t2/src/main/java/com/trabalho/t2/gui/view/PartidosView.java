@@ -1,6 +1,7 @@
 package com.trabalho.t2.gui.view;
 
 import com.trabalho.t2.dados.Sistema;
+import com.trabalho.t2.app.AppACMEPolling;
 import com.trabalho.t2.gui.MainLayout;
 import com.trabalho.t2.gui.componentes.modais.CadastrarPartidoModal;
 import com.trabalho.t2.gui.componentes.modais.DetalhesPartidoModal;
@@ -8,12 +9,12 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.VaadinSession;
-import com.vaadin.flow.component.html.Span;
 import com.trabalho.t2.dados.CadastroPartido;
 import com.trabalho.t2.dados.Partido;
 
@@ -27,7 +28,6 @@ public class PartidosView extends VerticalLayout {
         Button cadastroPartidosBotao = new Button("+ Cadastrar Partido");
 
         HorizontalLayout partidosFaixa = new HorizontalLayout(partidosTitulo, cadastroPartidosBotao);
-        Span subTitulo = new Span("Cadastre e consulte os partidos participantes do processo eleitoral.");
         VaadinSession sessao = VaadinSession.getCurrent();
 
         partidosFaixa.setWidthFull();
@@ -46,17 +46,22 @@ public class PartidosView extends VerticalLayout {
 
         Sistema sistema = sessao.getAttribute(Sistema.class);
         if (sistema == null) {
-            sistema = new Sistema();
+            sistema = new AppACMEPolling().getSistema();
             sessao.setAttribute(Sistema.class, sistema);
         }
         CadastroPartido cadastroPartido = sistema.getCadastroPartido();
 
         Grid<Partido> tabelaPartidos = new Grid<>(Partido.class, false);
+        Paragraph semPartidos = new Paragraph("Nenhum partido cadastrado.");
+        Runnable atualizarTabela = () -> {
+            tabelaPartidos.setItems(cadastroPartido.getPartidos());
+            semPartidos.setVisible(cadastroPartido.getPartidos().isEmpty());
+        };
 
         cadastroPartidosBotao.addClickListener(event -> {
             Dialog modalCadastro = new Dialog();
             
-            CadastrarPartidoModal conteudo = new CadastrarPartidoModal(cadastroPartido, modalCadastro, () -> tabelaPartidos.setItems(cadastroPartido.getPartidos()));
+            CadastrarPartidoModal conteudo = new CadastrarPartidoModal(cadastroPartido, modalCadastro, atualizarTabela);
 
             modalCadastro.add(conteudo);
             modalCadastro.open();
@@ -83,11 +88,11 @@ public class PartidosView extends VerticalLayout {
             return detalhes;
         }).setHeader("AÇOES");
 
-        tabelaPartidos.setItems(cadastroPartido.getPartidos());
+        atualizarTabela.run();
 
         
         add(partidosFaixa);
-        add(subTitulo);
+        add(semPartidos);
         add(tabelaPartidos);
         
     }

@@ -37,16 +37,13 @@ public class CadastroCandidatoModal extends VerticalLayout {
         headerCadastro.setAlignItems(Alignment.CENTER);
         headerCadastro.getStyle().set("border-bottom", "1px solid black");
 
-        TextField numeroAdicional = new TextField("Número adicional");
-        numeroAdicional.setPlaceholder("Opcional");
+        TextField numeroAdicional = new TextField("Número adicional (opcional)");
         numeroAdicional.setValueChangeMode(ValueChangeMode.EAGER);
 
         TextField nome = new TextField("Nome");
-        nome.setPlaceholder("Nome completo");
 
         Select<Partido> partido = new Select<>();
         partido.setLabel("Partido");
-        partido.setPlaceholder("Selecione");
         partido.setItems(cadastroPartido.getPartidos());
         partido.setItemLabelGenerator(p ->
             p.getNome() + " - " + p.getCodigo()
@@ -54,7 +51,6 @@ public class CadastroCandidatoModal extends VerticalLayout {
 
         Select<Localidade> localidade = new Select<>();
         localidade.setLabel("Localidade");
-        localidade.setPlaceholder("Selecione");
         localidade.setItems(cadastroLocalidade.getLocalidades());
         localidade.setItemLabelGenerator(Localidade::getNome);
 

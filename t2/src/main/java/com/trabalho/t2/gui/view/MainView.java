@@ -1,6 +1,9 @@
 package com.trabalho.t2.gui.view;
 
 import com.trabalho.t2.gui.MainLayout;
+import com.trabalho.t2.dados.Sistema;
+import com.trabalho.t2.app.AppACMEPolling;
+import com.vaadin.flow.server.VaadinSession;
 
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -18,10 +21,7 @@ public class MainView extends VerticalLayout {
 
         H1 titulo = new H1("ELEICOES 2067 AO VIVO");
 
-        Paragraph descricao = new Paragraph(
-                "Eleicoes de 2067, ao vivo e a cores, consulte resultados agora");
-
-        VerticalLayout banner = new VerticalLayout(titulo, descricao);
+        VerticalLayout banner = new VerticalLayout(titulo);
 
         banner.getStyle()
                 .set("background-color", "#1746e8")
@@ -32,6 +32,16 @@ public class MainView extends VerticalLayout {
         titulo.getStyle().set("color", "white");
 
         add(banner);
+
+        VaadinSession sessao = VaadinSession.getCurrent();
+        Sistema sistema = sessao.getAttribute(Sistema.class);
+        if (sistema == null) {
+            sistema = new AppACMEPolling().getSistema();
+            sessao.setAttribute(Sistema.class, sistema);
+        }
+        if (!"Arquivos iniciais carregados. ".equals(sistema.getMensagemInicializacao())) {
+            add(new Paragraph(sistema.getMensagemInicializacao()));
+        }
 
     }
 

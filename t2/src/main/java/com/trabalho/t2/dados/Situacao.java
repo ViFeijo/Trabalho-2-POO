@@ -17,4 +17,14 @@ public enum Situacao {
     public String getDescricao() {
         return descricao;
     }
+
+    public static Situacao deTexto(String texto) {
+        for (Situacao situacao : values()) {
+            if (situacao.name().equalsIgnoreCase(texto)
+                    || situacao.getDescricao().equalsIgnoreCase(texto)) {
+                return situacao;
+            }
+        }
+        throw new IllegalArgumentException("Situação inválida: " + texto);
+    }
 }

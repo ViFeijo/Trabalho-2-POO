@@ -3,6 +3,10 @@ package com.trabalho.t2.gui.view;
 import com.trabalho.t2.dados.CadastroLocalidade;
 import com.trabalho.t2.dados.Localidade;
 import com.trabalho.t2.dados.Sistema;
+import com.trabalho.t2.app.AppACMEPolling;
+import com.trabalho.t2.dados.CadastroVoto;
+import com.trabalho.t2.dados.Candidato;
+import com.trabalho.t2.dados.Partido;
 import com.trabalho.t2.gui.MainLayout;
 
 import com.vaadin.flow.component.button.Button;
@@ -24,34 +28,32 @@ public class ResultadosView extends VerticalLayout {
     public ResultadosView() {
         H1 tituloPagina = new H1("Resultados");
 
-        Paragraph descricao = new Paragraph(
-            "Consulte os resultados da eleição."
-        );
-
         VaadinSession sessao = VaadinSession.getCurrent();
 
         Sistema sistema = sessao.getAttribute(Sistema.class);
 
         if (sistema == null) {
-            sistema = new Sistema();
+            sistema = new AppACMEPolling().getSistema();
             sessao.setAttribute(Sistema.class, sistema);
         }
 
         CadastroLocalidade cadastroLocalidade =
             sistema.getCadastroLocalidade();
+        CadastroVoto cadastroVoto = sistema.getCadastroVoto();
+        Sistema sistemaAtual = sistema;
 
         
         H2 tituloEleito = new H2("Eleito por localidade");
 
         Select<Localidade> localidade = new Select<>();
         localidade.setLabel("Localidade");
-        localidade.setPlaceholder("Selecione");
         localidade.setItems(cadastroLocalidade.getLocalidades());
 
         localidade.setItemLabelGenerator(l ->
             l.getNome() + " - " + l.getCep()
         );
 
+        Paragraph resultadoEleito = new Paragraph();
         Button consultarEleito = new Button("Consultar eleito", event -> {
             if (localidade.getValue() == null) {
                 Notification.show("Selecione uma localidade.");
@@ -59,31 +61,47 @@ public class ResultadosView extends VerticalLayout {
             }
 
           
-            Notification.show("A consulta de eleito ainda não foi implementada.");
+            Candidato eleito = cadastroVoto.eleito(localidade.getValue());
+            if (eleito == null) {
+                resultadoEleito.setText("Não há eleito nesta localidade.");
+            } else {
+                resultadoEleito.setText(eleito.getDescricao() + " - Partido: " + eleito.getPartido().getNome()
+                    + " - Votos: " + cadastroVoto.contarVotos(eleito));
+            }
         });
 
         VerticalLayout secaoEleito = new VerticalLayout(
             tituloEleito,
             localidade,
-            consultarEleito
+            consultarEleito, resultadoEleito
         );
 
         
         H2 tituloPartido = new H2("Partido com mais votos válidos");
 
-        Paragraph descricaoPartido = new Paragraph(
-            "Consulte o partido e os candidatos que receberam votos válidos."
-        );
-
+        Paragraph resultadoPartido = new Paragraph();
         Button consultarPartido = new Button("Consultar partido", event -> {
            
-            Notification.show("A consulta de partido ainda não foi implementada.");
+            if (sistemaAtual.getCadastroPartido().getPartidos().isEmpty()) {
+                resultadoPartido.setText("Não há partidos cadastrados.");
+                return;
+            }
+            Partido partido = cadastroVoto.partidoMaisVotado(sistemaAtual.getCadastroPartido());
+            if (partido == null) {
+                resultadoPartido.setText("Nenhum partido recebeu votos válidos.");
+                return;
+            }
+            String texto = partido.getCodigo() + " - " + partido.getNome();
+            for (Candidato c : partido.getCandidatos()) {
+                long total = cadastroVoto.contarVotos(c);
+                if (total > 0) texto += " | " + c.getNome() + ": " + total + " voto(s)";
+            }
+            resultadoPartido.setText(texto);
         });
 
         VerticalLayout secaoPartido = new VerticalLayout(
             tituloPartido,
-            descricaoPartido,
-            consultarPartido
+            consultarPartido, resultadoPartido
         );
 
       
@@ -104,9 +122,14 @@ public class ResultadosView extends VerticalLayout {
             secaoPartido
         );
 
+        Button finalizarApuracao = new Button("Finalizar apuração", event -> {
+            String mensagem = cadastroVoto.finalizarApuracao();
+            Notification.show(mensagem);
+        });
+
         secoes.setWidthFull();
         secoes.getStyle().set("flex-wrap", "wrap");
 
-        add(tituloPagina, descricao, secoes);
+        add(tituloPagina, secoes, finalizarApuracao);
     }
 }

@@ -1,5 +1,7 @@
 package com.trabalho.t2.gui.componentes.modais;
 
+import com.trabalho.t2.dados.Sistema;
+
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.H2;
@@ -10,7 +12,7 @@ import com.vaadin.flow.component.textfield.TextField;
 
 public class SalvarDadosModal extends VerticalLayout {
 
-    public SalvarDadosModal(Dialog modal) {
+    public SalvarDadosModal(Sistema sistema, Dialog modal) {
         H2 titulo = new H2("Salvar dados");
 
         Button sair = new Button("X", event -> modal.close());
@@ -22,9 +24,7 @@ public class SalvarDadosModal extends VerticalLayout {
         header.setAlignItems(Alignment.CENTER);
         header.getStyle().set("border-bottom", "1px solid black");
 
-        TextField nomeArquivo = new TextField("Nome do arquivo");
-        nomeArquivo.setPlaceholder("Ex.: SALVO");
-        nomeArquivo.setHelperText("Digite o nome sem extensão.");
+        TextField nomeArquivo = new TextField("Nome");
         nomeArquivo.setWidthFull();
 
         Button cancelar = new Button("Cancelar", event -> modal.close());
@@ -37,7 +37,13 @@ public class SalvarDadosModal extends VerticalLayout {
                 return;
             }
 
-            Notification.show("Falta o terminar o back");
+            if (nome.contains("/") || nome.contains("\\") || nome.contains(".")) {
+                Notification.show("Digite somente o nome, sem caminho ou extensão.");
+                return;
+            }
+            String mensagem = sistema.salvarDados(nome);
+            Notification.show(mensagem);
+            if ("Dados salvos com sucesso.".equals(mensagem)) modal.close();
         });
 
         HorizontalLayout botoes = new HorizontalLayout(cancelar, salvar);
@@ -49,4 +55,4 @@ public class SalvarDadosModal extends VerticalLayout {
         add(nomeArquivo);
         add(botoes);
     }
-} 
+}

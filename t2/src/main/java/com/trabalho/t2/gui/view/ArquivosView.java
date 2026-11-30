@@ -1,6 +1,9 @@
 package com.trabalho.t2.gui.view;
 
 import com.trabalho.t2.gui.MainLayout;
+import com.trabalho.t2.dados.Sistema;
+import com.trabalho.t2.app.AppACMEPolling;
+import com.vaadin.flow.server.VaadinSession;
 import com.trabalho.t2.gui.componentes.modais.CarregarDadosModal;
 import com.trabalho.t2.gui.componentes.modais.SalvarDadosModal;
 
@@ -8,7 +11,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
@@ -19,23 +21,21 @@ import com.vaadin.flow.router.Route;
 public class ArquivosView extends VerticalLayout {
 
     public ArquivosView() {
+        VaadinSession sessao = VaadinSession.getCurrent();
+        Sistema sistema = sessao.getAttribute(Sistema.class);
+        if (sistema == null) {
+            sistema = new AppACMEPolling().getSistema();
+            sessao.setAttribute(Sistema.class, sistema);
+        }
+        Sistema sistemaAtual = sistema;
         H1 tituloPagina = new H1("Arquivos");
 
-        Paragraph descricao = new Paragraph(
-            "Salve os dados do sistema ou carregue dados salvos anteriormente."
-        );
-
-    
         H2 tituloSalvar = new H2("Salvar dados");
 
-        Paragraph descricaoSalvar = new Paragraph(
-            "Salve os dados cadastrados em um arquivo."
-        );
-
-        Button salvar = new Button("Salvar dados", event -> {
+        Button salvar = new Button("Salvar", event -> {
             Dialog modal = new Dialog();
 
-            SalvarDadosModal conteudo = new SalvarDadosModal(modal);
+            SalvarDadosModal conteudo = new SalvarDadosModal(sistemaAtual, modal);
 
             modal.add(conteudo);
             modal.open();
@@ -43,20 +43,15 @@ public class ArquivosView extends VerticalLayout {
 
         VerticalLayout cardSalvar = new VerticalLayout(
             tituloSalvar,
-            descricaoSalvar,
             salvar
         );
 
         H2 tituloCarregar = new H2("Carregar dados");
 
-        Paragraph descricaoCarregar = new Paragraph(
-            "Carregue dados salvos anteriormente."
-        );
-
-        Button carregar = new Button("Carregar dados", event -> {
+        Button carregar = new Button("Carregar", event -> {
             Dialog modal = new Dialog();
 
-            CarregarDadosModal conteudo = new CarregarDadosModal(modal);
+            CarregarDadosModal conteudo = new CarregarDadosModal(sistemaAtual, modal);
 
             modal.add(conteudo);
             modal.open();
@@ -64,7 +59,6 @@ public class ArquivosView extends VerticalLayout {
 
         VerticalLayout cardCarregar = new VerticalLayout(
             tituloCarregar,
-            descricaoCarregar,
             carregar
         );
 
@@ -85,6 +79,6 @@ public class ArquivosView extends VerticalLayout {
         cards.setWidthFull();
         cards.getStyle().set("flex-wrap", "wrap");
 
-        add(tituloPagina, descricao, cards);
+        add(tituloPagina, cards);
     }
 }

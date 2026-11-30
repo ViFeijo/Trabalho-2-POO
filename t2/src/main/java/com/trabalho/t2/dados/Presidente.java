@@ -4,7 +4,12 @@ public class Presidente extends Candidato {
     private double patrimonio;
 
     public Presidente(int numero, String nome, double patrimonio, Partido partido, Localidade localidade) {
-        super(numero, nome, partido, localidade);
+        this(numero, nome, patrimonio, partido, localidade, 0, 0);
+    }
+
+    public Presidente(int numero, String nome, double patrimonio, Partido partido, Localidade localidade, int votos,
+            int horaUltimo) {
+        super(numero, nome, partido, localidade, votos, horaUltimo);
         this.patrimonio = patrimonio;
     }
 
@@ -14,6 +19,6 @@ public class Presidente extends Candidato {
 
     @Override
     public String getDescricao() {
-        return getNome() + " - " + getNumero() + " - " + getSituacao() + " - " + getPatrimonio();
+        return super.getDescricao() + " - Patrimônio: " + patrimonio;
     }
 }

@@ -23,7 +23,8 @@ public class DetalhesCandidatoModal extends VerticalLayout {
             Candidato candidato,
             CadastroCandidato cadastroCandidato,
             Dialog modal,
-            Runnable atualizarTabela) {
+            Runnable atualizarTabela,
+            Runnable processarVotosPendentes) {
 
         H2 titulo = new H2("Detalhes do candidato");
 
@@ -54,13 +55,13 @@ public class DetalhesCandidatoModal extends VerticalLayout {
         situacaoTipo.setItems(Situacao.values());
         situacaoTipo.setItemLabelGenerator(Situacao::getDescricao);
         situacaoTipo.setClearButtonVisible(false);
-        situacaoTipo.setValue(candidato.getSituacao());
+        situacaoTipo.setValue(candidato.getSituacaoEnum());
 
         Paragraph perguntaRemocao = new Paragraph(
                 "Deseja confirmar a remoção deste candidato?");
 
         Button cancelarRemocao = new Button("Cancelar", event -> {
-            situacaoTipo.setValue(candidato.getSituacao());
+            situacaoTipo.setValue(candidato.getSituacaoEnum());
         });
 
         Button confirmarRemocao = new Button("Confirmar remoção", event -> {
@@ -69,11 +70,13 @@ public class DetalhesCandidatoModal extends VerticalLayout {
                     Situacao.REMOVIDO);
 
             Notification.show(mensagem);
-            situacaoTipo.setValue(candidato.getSituacao());
+            if (candidato.getSituacaoEnum() == Situacao.ELEGIVEL
+                    || candidato.getSituacaoEnum() == Situacao.REMOVIDO) processarVotosPendentes.run();
+            situacaoTipo.setValue(candidato.getSituacaoEnum());
             atualizarTabela.run();
 
             
-            if (candidato.getSituacao() == Situacao.REMOVIDO) {
+            if (candidato.getSituacaoEnum() == Situacao.REMOVIDO) {
                 modal.close();
             }
         });
@@ -103,7 +106,7 @@ public class DetalhesCandidatoModal extends VerticalLayout {
             }
 
             if (novaSituacao == Situacao.REMOVIDO
-                    && candidato.getSituacao() != Situacao.REMOVIDO) {
+                    && candidato.getSituacaoEnum() != Situacao.REMOVIDO) {
                 confirmacao.setVisible(true);
                 return;
             }
@@ -114,7 +117,9 @@ public class DetalhesCandidatoModal extends VerticalLayout {
                     novaSituacao);
 
             Notification.show(mensagem);
-            situacaoTipo.setValue(candidato.getSituacao());
+            if (candidato.getSituacaoEnum() == Situacao.ELEGIVEL
+                    || candidato.getSituacaoEnum() == Situacao.REMOVIDO) processarVotosPendentes.run();
+            situacaoTipo.setValue(candidato.getSituacaoEnum());
             atualizarTabela.run();
         });
 

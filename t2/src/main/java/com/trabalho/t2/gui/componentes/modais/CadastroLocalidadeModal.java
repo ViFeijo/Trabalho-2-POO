@@ -30,17 +30,13 @@ public class CadastroLocalidadeModal extends VerticalLayout {
         header.getStyle().set("border-bottom", "1px solid black");
 
         TextField cep = new TextField("CEP");
-        cep.setPlaceholder("8 caracteres");
 
         TextField nome = new TextField("Nome");
-        nome.setPlaceholder("Nome da localidade");
 
         TextField eleitores = new TextField("Quantidade de eleitores");
-        eleitores.setPlaceholder("Ex.: 1000000");
 
         Select<String> tipo = new Select<>();
         tipo.setLabel("Tipo de localidade");
-        tipo.setPlaceholder("Selecione");
         tipo.setItems("MUNICIPAL", "ESTADUAL", "NACIONAL");
 
         cep.setWidthFull();

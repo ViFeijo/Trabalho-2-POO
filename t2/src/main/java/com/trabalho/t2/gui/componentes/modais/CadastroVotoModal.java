@@ -3,6 +3,7 @@ package com.trabalho.t2.gui.componentes.modais;
 import com.trabalho.t2.dados.CadastroCandidato;
 import com.trabalho.t2.dados.CadastroLocalidade;
 import com.trabalho.t2.dados.Candidato;
+import com.trabalho.t2.dados.CadastroVoto;
 import com.trabalho.t2.dados.Localidade;
 
 import com.vaadin.flow.component.button.Button;
@@ -21,7 +22,8 @@ public class CadastroVotoModal extends VerticalLayout {
     public CadastroVotoModal(
             CadastroCandidato cadastroCandidato,
             CadastroLocalidade cadastroLocalidade,
-            Dialog modal) {
+            CadastroVoto cadastroVoto,
+            Dialog modal, Runnable atualizarTabela) {
 
         H2 titulo = new H2("Cadastrar voto");
 
@@ -40,7 +42,6 @@ public class CadastroVotoModal extends VerticalLayout {
 
         Select<Candidato> candidato = new Select<>();
         candidato.setLabel("Candidato");
-        candidato.setPlaceholder("Selecione");
         candidato.setItems(cadastroCandidato.getCandidatos());
         candidato.setItemLabelGenerator(c ->
             c.getNumero() + " - " + c.getNome()
@@ -48,7 +49,6 @@ public class CadastroVotoModal extends VerticalLayout {
 
         Select<Localidade> localidade = new Select<>();
         localidade.setLabel("Localidade do voto");
-        localidade.setPlaceholder("Selecione");
         localidade.setItems(cadastroLocalidade.getLocalidades());
         localidade.setItemLabelGenerator(l ->
             l.getNome() + " - " + l.getCep()
@@ -87,7 +87,13 @@ public class CadastroVotoModal extends VerticalLayout {
             }
 
            
-            Notification.show("O cadastro de votos ainda não foi implementado.");
+            String mensagem = cadastroVoto.cadastrarVoto(id.getValue(), hora.getValue(),
+                candidato.getValue(), localidade.getValue());
+            Notification.show(mensagem);
+            if ("Voto cadastrado com sucesso.".equals(mensagem)) {
+                atualizarTabela.run();
+                modal.close();
+            }
         });
 
         HorizontalLayout botoes = new HorizontalLayout(cancelar, salvar);

@@ -4,6 +4,10 @@ public class Sistema {
     private CadastroPartido cadastroPartido;
     private CadastroLocalidade cadastroLocalidade;
     private CadastroCandidato cadastroCandidato;
+    private CadastroVoto cadastroVoto;
+    private ApuraVotos apuraVotos;
+    private String mensagemInicializacao;
+    private Persistencia persistencia;
 
     public Sistema() {
         cadastroPartido = new CadastroPartido();
@@ -13,32 +17,33 @@ public class Sistema {
                 cadastroPartido,
                 cadastroLocalidade);
 
-        cadastroLocalidade.cadastrarLocalidade(
-        "1000000",      
-        "11111111",      
-        "Rio Grande do Sul",
-        "ESTADUAL"
-    );
+        cadastroVoto = new CadastroVoto(
+                cadastroCandidato,
+                cadastroPartido,
+                cadastroLocalidade);
 
+        apuraVotos = new ApuraVotos(cadastroCandidato, cadastroPartido, cadastroLocalidade);
+        mensagemInicializacao = "Sistema iniciado.";
+        persistencia = new Persistencia();
     }
 
-    public CadastroPartido getCadastroPartido() {
-        return cadastroPartido;
-    }
+    public CadastroPartido getCadastroPartido() { return cadastroPartido; }
+    public CadastroLocalidade getCadastroLocalidade() { return cadastroLocalidade; }
+    public CadastroCandidato getCadastroCandidato() { return cadastroCandidato; }
+    public CadastroVoto getCadastroVoto() { return cadastroVoto; }
+    public ApuraVotos getApuraVotos() { return apuraVotos; }
 
-    public CadastroCandidato getCadastroCandidato() {
-        return cadastroCandidato;
-    }
+    public String getMensagemInicializacao() { return mensagemInicializacao; }
 
-    public CadastroLocalidade getCadastroLocalidade() {
-        return cadastroLocalidade;
-    }
+    public void setMensagemInicializacao(String mensagem) { mensagemInicializacao = mensagem; }
 
     public String salvarDados(String nomeArquivo) {
-        return Persistencia.salvar(nomeArquivo, cadastroPartido, cadastroLocalidade, cadastroCandidato);
+        return persistencia.salvar(nomeArquivo, cadastroPartido, cadastroLocalidade, cadastroCandidato,
+                cadastroVoto, apuraVotos);
     }
 
     public String carregarDados(String nomeArquivo) {
-        return Persistencia.carregar(nomeArquivo, cadastroPartido, cadastroLocalidade, cadastroCandidato);
+        return persistencia.carregar(nomeArquivo, cadastroPartido, cadastroLocalidade, cadastroCandidato,
+                cadastroVoto, apuraVotos);
     }
 }
