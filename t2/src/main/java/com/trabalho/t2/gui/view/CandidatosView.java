@@ -2,12 +2,19 @@ package com.trabalho.t2.gui.view;
 
 import java.util.ArrayList;
 
+import com.trabalho.t2.dados.CadastroCandidato;
+import com.trabalho.t2.dados.CadastroLocalidade;
+import com.trabalho.t2.dados.CadastroPartido;
 import com.trabalho.t2.dados.Candidato;
 import com.trabalho.t2.dados.Governador;
 import com.trabalho.t2.dados.Presidente;
+import com.trabalho.t2.dados.Sistema;
 import com.trabalho.t2.gui.MainLayout;
+import com.trabalho.t2.gui.componentes.modais.CadastroCandidatoModal;
+import com.trabalho.t2.gui.componentes.modais.DetalhesCandidatoModal;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
@@ -15,6 +22,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.VaadinSession;
 
 @Route(value = "candidatos", layout = MainLayout.class)
 @PageTitle("Candidatos")
@@ -27,6 +35,7 @@ public class CandidatosView extends VerticalLayout {
 
         HorizontalLayout headerPagina = new HorizontalLayout(tituloPagina, cadastroBotao);
         Span subTitulo = new Span("Cadastre candidatos e acompanhe suas situações durante o processo eleitoral.");
+        VaadinSession sessao = VaadinSession.getCurrent();
 
         headerPagina.setWidthFull();
         headerPagina.setJustifyContentMode(JustifyContentMode.BETWEEN);
@@ -42,44 +51,97 @@ public class CandidatosView extends VerticalLayout {
                 .set("font-size", "24px")
                 .set("background-color", "#1746e8");
 
-                ComboBox<String> filtro = new ComboBox<>("Filtro de Tipo:");
+        Sistema sistema = sessao.getAttribute(Sistema.class);
+
+        if (sistema == null) {
+            sistema = new Sistema();
+            sessao.setAttribute(Sistema.class, sistema);
+        }
+
+        CadastroCandidato cadastroCandidato = sistema.getCadastroCandidato();
+        CadastroPartido cadastroPartido = sistema.getCadastroPartido();
+        CadastroLocalidade cadastroLocalidade = sistema.getCadastroLocalidade();
+
+        ComboBox<String> filtro = new ComboBox<>("Filtro de Tipo:");
         filtro.setItems("Todos", "Presidente", "Governador");
         filtro.setValue("Todos");
-        filtro.isReadOnly();
 
         Grid<Candidato> tabelaCandidatos = new Grid<>(Candidato.class, false);
-        
+
         tabelaCandidatos.addColumn(Candidato::getNumero).setHeader("Numero");
         tabelaCandidatos.addColumn(Candidato::getNome).setHeader("Nome");
-        
+
         tabelaCandidatos.addColumn(candidato -> {
-            if(candidato instanceof Presidente) return "Presidente";
-            if(candidato instanceof Governador) return "Governador";
+            if (candidato instanceof Presidente)
+                return "Presidente";
+            if (candidato instanceof Governador)
+                return "Governador";
 
             return "nao definido";
         }).setHeader("Tipo");
-        tabelaCandidatos.addColumn(Candidato::getPartido).setHeader("Partido");
-        tabelaCandidatos.addColumn(Candidato::getLocalidade).setHeader("Localidade");
-        tabelaCandidatos.addColumn(Candidato::getSituacao).setHeader("Situação");
+
+        tabelaCandidatos.addColumn(candidato -> candidato.getPartido().getNome()).setHeader("Partido");
+        tabelaCandidatos.addColumn(candidato -> candidato.getLocalidade().getNome()).setHeader("Localidade");
+
+        tabelaCandidatos.addColumn(candidato -> candidato.getSituacao().getDescricao()).setHeader("Situação");
         
+
         tabelaCandidatos.setItems();
         tabelaCandidatos.setAllRowsVisible(true);
-        
-        filtro.addValueChangeListener(event -> {
-            String tipo = event.getValue();
+
+        Runnable atualizarTabela = () -> {
+            String tipo = filtro.getValue();
 
             ArrayList<Candidato> filtrados = new ArrayList<>();
 
-            filtrados.forEach(candidato -> {
+            for (Candidato candidato : cadastroCandidato.getCandidatos()) {
                 if ("Todos".equals(tipo)) {
                     filtrados.add(candidato);
-                } else if ("Presidente".equals(tipo) && candidato instanceof Presidente){
+                } else if ("Presidente".equals(tipo)
+                        && candidato instanceof Presidente) {
                     filtrados.add(candidato);
-                } else if("Governador".equals(tipo) && candidato instanceof Governador){
+                } else if ("Governador".equals(tipo)
+                        && candidato instanceof Governador) {
                     filtrados.add(candidato);
                 }
+            }
+
+            tabelaCandidatos.setItems(filtrados);
+        };
+        tabelaCandidatos.addComponentColumn(candidato -> {
+            Button detalhes = new Button("Detalhes");
+
+            detalhes.addClickListener(event -> {
+                Dialog modal = new Dialog();
+
+                DetalhesCandidatoModal conteudo = new DetalhesCandidatoModal(
+                        candidato,
+                        cadastroCandidato,
+                        modal,
+                        atualizarTabela);
+
+                modal.add(conteudo);
+                modal.open();
             });
+
+            return detalhes;
+        }).setHeader("Ações");
+
+        atualizarTabela.run();
+        filtro.addValueChangeListener(event -> {
+            atualizarTabela.run();
         });
+
+        cadastroBotao.addClickListener(event -> {
+            Dialog modal = new Dialog();
+
+            CadastroCandidatoModal conteudo = new CadastroCandidatoModal(cadastroCandidato, cadastroPartido,
+                    cadastroLocalidade, modal, atualizarTabela);
+
+            modal.add(conteudo);
+            modal.open();
+        });
+
         add(headerPagina);
         add(subTitulo);
         add(filtro);

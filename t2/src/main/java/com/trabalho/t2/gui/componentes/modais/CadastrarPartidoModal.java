@@ -33,6 +33,7 @@ public class CadastrarPartidoModal extends VerticalLayout {
 
             Notification.show(mensagem);
             atualizarTabela.run();
+            modal.close();
         });
 
         Button cancelar = new Button("Cancelar", event -> modal.close());
@@ -42,6 +43,8 @@ public class CadastrarPartidoModal extends VerticalLayout {
         headerCadastro.setJustifyContentMode(JustifyContentMode.BETWEEN);
         headerCadastro.setAlignItems(Alignment.CENTER);
         headerCadastro.getStyle().set("border-bottom", "1px solid black");
+
+        
 
         add(headerCadastro);
         add(codigo);
