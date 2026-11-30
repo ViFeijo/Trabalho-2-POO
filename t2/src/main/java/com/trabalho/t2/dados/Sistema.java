@@ -15,4 +15,9 @@ public class Sistema {
                 cadastroPartido,
                 cadastroLocalidade);
     }
+
+    public CadastroPartido getCadastroPartido() {
+        return cadastroPartido;
+    }
+
 }
