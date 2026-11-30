@@ -20,30 +20,68 @@ public class CadastroCandidato {
         return new ArrayList<>(candidatos);
     }
 
-    void substituirCandidatos(ArrayList<Candidato> candidatos) {
-        this.candidatos = candidatos;
-    }
+    public String cadastrarCandidato(
+            String numero,
+            String nome,
+            String codigoPartido,
+            String cep,
+            String tipo,
+            String dadoEspecifico) {
 
-    public String cadastrarCandidato(String numero, String nome, String codigoPartido, String cep) {
-        String dadosValidos = validadorDados(numero, nome, codigoPartido, cep);
-        if (dadosValidos != null)
+        String dadosValidos = validadorDados(
+                numero, nome, codigoPartido, cep);
+
+        if (dadosValidos != null) {
             return dadosValidos;
+        }
 
         int partidoInt = Integer.parseInt(codigoPartido);
 
         Partido partido = cadastroPartido.partidoExiste(partidoInt);
         Localidade localidade = cadastroLocalidade.LocalidadeExiste(cep);
 
-        Candidato novoCandidato = new Candidato(Integer.parseInt(numero), nome, partido, localidade);
+        Candidato novoCandidato;
+
+        if ("Presidente".equals(tipo)) {
+            double patrimonio;
+
+            try {
+                patrimonio = Double.parseDouble(dadoEspecifico);
+
+                if (!Double.isFinite(patrimonio)) {
+                    return "Patrimônio inválido.";
+                }
+            } catch (NumberFormatException | NullPointerException e) {
+                return "Patrimônio inválido.";
+            }
+
+            novoCandidato = new Presidente(
+                    Integer.parseInt(numero),
+                    nome,
+                    patrimonio,
+                    partido,
+                    localidade);
+        } else if ("Governador".equals(tipo)) {
+            if (dadoEspecifico == null || dadoEspecifico.trim().isEmpty()) {
+                return "Informe a escolaridade.";
+            }
+
+            novoCandidato = new Governador(
+                    Integer.parseInt(numero),
+                    nome,
+                    dadoEspecifico.trim(),
+                    partido,
+                    localidade);
+        } else {
+            return "Tipo de candidato inválido.";
+        }
+
         candidatos.add(novoCandidato);
+        partido.getCandidatos().add(novoCandidato);
 
-        Collections.sort(candidatos, (p1, p2) -> {
-            return Integer.compare(p1.getNumero(), p2.getNumero());
-        });
+        Collections.sort(candidatos, (c1, c2) -> Integer.compare(c2.getNumero(), c1.getNumero()));
 
-        Collections.reverse(candidatos);
-
-        return "Candidato criado com sucesso. ";
+        return "Candidato criado com sucesso.";
     }
 
     private String validadorDados(String numero, String nome, String codigoPartido, String cep) {
@@ -83,6 +121,44 @@ public class CadastroCandidato {
         } catch (NullPointerException exception) {
             return exception.getMessage();
         }
+    }
+
+    public String alterarSituacao(
+            Candidato candidato,
+            Situacao novaSituacao) {
+
+        if (candidato == null || !candidatos.contains(candidato)) {
+            return "Candidato não encontrado.";
+        }
+
+        if (novaSituacao == null) {
+            return "Selecione uma situação.";
+        }
+
+        Situacao atual = candidato.getSituacao();
+
+        if (atual == novaSituacao) {
+            return "O candidato já está nessa situação.";
+        }
+
+        boolean permitida = (atual == Situacao.PRE_CANDIDATO
+                && (novaSituacao == Situacao.ELEGIVEL
+                        || novaSituacao == Situacao.INELEGIVEL
+                        || novaSituacao == Situacao.REMOVIDO))
+                ||
+                (atual == Situacao.INELEGIVEL
+                        && (novaSituacao == Situacao.ELEGIVEL
+                                || novaSituacao == Situacao.REMOVIDO))
+                ||
+                (atual == Situacao.ELEGIVEL
+                        && novaSituacao == Situacao.INELEGIVEL);
+
+        if (!permitida) {
+            return "Essa alteração de situação não é permitida.";
+        }
+
+        candidato.setSituacao(novaSituacao);
+        return "Situação alterada com sucesso.";
     }
 
     private boolean candidatoExiste(int numero) {

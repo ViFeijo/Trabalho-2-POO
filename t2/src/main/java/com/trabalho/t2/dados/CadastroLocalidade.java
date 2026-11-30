@@ -29,6 +29,7 @@ public class CadastroLocalidade {
 
         Localidade novoLocalidade = new Localidade(qtdEleitoresLong, cep, nome, t);
         localidades.add(novoLocalidade);
+        localidades.sort((l1, l2) -> l1.getCep().compareTo(l2.getCep()));
         return "Localidade criada com sucesso.";
     }
 
@@ -37,7 +38,7 @@ public class CadastroLocalidade {
             if (nome == null || nome.trim().length() == 0)
                 throw new IllegalArgumentException("Nome inválido.");
 
-            if (cep == null || cep.trim().length() != 8)
+            if (cep == null || !cep.matches("[0-9]{8}"))
                 throw new IllegalArgumentException("O cep precisa ter 8 dígitos.");
 
             if (LocalidadeExiste(cep) != null)
@@ -65,7 +66,7 @@ public class CadastroLocalidade {
 
     public Localidade LocalidadeExiste(String cep) {
         for (Localidade l : localidades) {
-            if (cep == l.getCep())
+            if (cep != null && cep.equals(l.getCep()))
                 return l;
         }
         return null;

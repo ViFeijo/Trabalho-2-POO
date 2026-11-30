@@ -3,14 +3,14 @@ package com.trabalho.t2.dados;
 public class Candidato {
     private int numero;
     private String nome;
-    private String situacao;
+    private Situacao situacao;
     private Partido partido;
     private Localidade localidade;
 
     public Candidato(int numero, String nome, Partido partido, Localidade localidade) {
         this.numero = numero;
         this.nome = nome;
-        situacao = "pré-candidato";
+        situacao = Situacao.PRE_CANDIDATO;
         this.partido = partido;
         this.localidade = localidade;
     }
@@ -23,7 +23,7 @@ public class Candidato {
         return numero;
     }
 
-    public String getSituacao() {
+    public Situacao getSituacao() {
         return situacao;
     }
 
@@ -35,7 +35,7 @@ public class Candidato {
         return partido;
     }
 
-    public void setSituacao(String situacao) {
+    public void setSituacao(Situacao situacao) {
         this.situacao = situacao;
     }
 
