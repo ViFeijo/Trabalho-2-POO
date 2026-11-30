@@ -20,6 +20,10 @@ public class CadastroCandidato {
         return new ArrayList<>(candidatos);
     }
 
+    void substituirCandidatos(ArrayList<Candidato> candidatos) {
+        this.candidatos = candidatos;
+    }
+
     public String cadastrarCandidato(String numero, String nome, String codigoPartido, String cep) {
         String dadosValidos = validadorDados(numero, nome, codigoPartido, cep);
         if (dadosValidos != null)
